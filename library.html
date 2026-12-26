@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Library — Hero Academy USA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .library-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .library-header p {
+      max-width: 640px;
+    }
+
+    .filter-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.35rem;
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .filter-row-top {
+      display: grid;
+      grid-template-columns: 1.5fr 200px 180px;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .search-input-wrap {
+      position: relative;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: var(--ink-400);
+    }
+
+    .search-input-wrap .input {
+      padding-left: 2.5rem;
+    }
+
+    /* Spotlight Banner */
+    .track-spotlight {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 1.75rem;
+      padding: 1.75rem 2rem;
+      margin-bottom: 2rem;
+      align-items: center;
+    }
+
+    .track-spotlight-img {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      height: 210px;
+      border: 1px solid rgba(216, 180, 108, 0.35);
+    }
+
+    .track-spotlight-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Catalog Grid */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .course-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s;
+    }
+
+    .course-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-gold);
+    }
+
+    .course-thumb {
+      position: relative;
+      height: 176px;
+      overflow: hidden;
+    }
+
+    .course-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+    }
+
+    .course-thumb-badge {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      background: rgba(42, 7, 12, 0.88);
+      color: var(--gold-200);
+      border: 1px solid rgba(216, 180, 108, 0.4);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    .course-card-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .course-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--ink-500);
+      margin-bottom: 0.5rem;
+    }
+
+    .course-card h3 {
+      font-size: 1.28rem;
+      margin-bottom: 0.5rem;
+      line-height: 1.22;
+    }
+
+    .course-card-summary {
+      font-size: 0.85rem;
+      color: var(--ink-500);
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+
+    .course-card-footer {
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3.5rem 1.5rem;
+      background: var(--surface);
+      border: 1px dashed var(--border-medium);
+      border-radius: var(--radius-lg);
+    }
+
+    @media (max-width: 1120px) {
+      .catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-row-top {
+        grid-template-columns: 1fr 1fr;
+      }
+      .search-input-wrap {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .track-spotlight {
+        grid-template-columns: 1fr;
+        padding: 1.35rem;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .catalog-grid {
+        grid-template-columns: 1fr;
+      }
+      .filter-row-top {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="library-header">
+          <div>
+            <div class="section-eyebrow">Curriculum Catalog</div>
+            <h1>Study Library</h1>
+            <p class="mt-1">
+              Structured, self-paced courses designed to equip Christian households and business owners with practical credit literacy, entity compliance, and underwriting readiness.
+            </p>
+          </div>
+          <div class="text-muted" style="font-size:0.85rem;" id="resultsCount">Showing 6 courses</div>
+        </div>
+
+        <!-- Featured Spotlight -->
+        <section class="card card-burgundy track-spotlight">
+          <div>
+            <div class="section-eyebrow" style="color:var(--gold-400);">Featured Pathway</div>
+            <h2 style="margin-bottom:0.55rem;">Business Credit Architecture &amp; Entity Compliance</h2>
+            <p style="font-size:0.92rem; margin-bottom:1.15rem;">
+              Our flagship 5-module sequence covering 14-point lender compliance, commercial bureau registration (D&amp;B, Experian Business, Equifax Business), and disciplined Net-30 trade line sequencing.
+            </p>
+            <div class="flex-center" style="flex-wrap:wrap;">
+              <a href="course.html?id=business-credit-architecture" class="btn btn-gold">Inspect Full Syllabus</a>
+              <a href="lesson.html?course=business-credit-architecture&lesson=bl6" class="btn btn-secondary">Launch Lesson Player</a>
+            </div>
+          </div>
+          <div class="track-spotlight-img">
+            <img src="assets/images/live-workshop.jpg" alt="Business credit workshop collaboration">
+          </div>
+        </section>
+
+        <!-- Search & Filter Toolbar -->
+        <section class="filter-toolbar" aria-label="Course filters">
+          <div class="filter-row-top">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="librarySearch" class="input" placeholder="Search by course title, topic, or instructor...">
+            </div>
+            <select id="levelFilter" class="select" aria-label="Filter by level">
+              <option value="All">All Levels</option>
+              <option value="Foundational">Foundational</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+              <option value="All Levels">All Levels</option>
+            </select>
+            <select id="enrollmentFilter" class="select" aria-label="Filter by enrollment">
+              <option value="All">All Courses</option>
+              <option value="Enrolled">Enrolled Only</option>
+              <option value="Available">Not Started</option>
+            </select>
+          </div>
+          <div class="filter-pills" id="trackPills">
+            <button class="filter-pill active" data-track="All">All Tracks</button>
+            <button class="filter-pill" data-track="Personal Credit Foundations">Personal Credit Foundations</button>
+            <button class="filter-pill" data-track="Business Credit Architecture">Business Credit Architecture</button>
+            <button class="filter-pill" data-track="Funding Readiness">Funding Readiness</button>
+            <button class="filter-pill" data-track="Faith & Stewardship">Faith &amp; Stewardship</button>
+          </div>
+        </section>
+
+        <!-- Catalog Grid -->
+        <section class="catalog-grid" id="catalogGrid"></section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initAcademyShell({ activePage: "library", breadcrumb: "Study Library" });
+
+    const params = new URLSearchParams(window.location.search);
+    const searchInput = document.getElementById("librarySearch");
+    if (params.get("q")) searchInput.value = params.get("q");
+
+    const levelSelect = document.getElementById("levelFilter");
+    const enrollSelect = document.getElementById("enrollmentFilter");
+    const trackPills = document.querySelectorAll("#trackPills .filter-pill");
+    const grid = document.getElementById("catalogGrid");
+    const resultsCount = document.getElementById("resultsCount");
+
+    let activeTrack = "All";
+
+    function renderCatalog() {
+      const q = searchInput.value.trim().toLowerCase();
+      const level = levelSelect.value;
+      const enroll = enrollSelect.value;
+
+      const filtered = HERO_DATA.courses.filter(c => {
+        const matchesTrack = activeTrack === "All" || c.track === activeTrack;
+        const matchesLevel = level === "All" || c.level === level;
+        const matchesEnroll =
+          enroll === "All" ||
+          (enroll === "Enrolled" && c.enrolled) ||
+          (enroll === "Available" && !c.enrolled);
+        const matchesQuery =
+          !q ||
+          c.title.toLowerCase().includes(q) ||
+          c.summary.toLowerCase().includes(q) ||
+          c.instructor.toLowerCase().includes(q) ||
+          c.track.toLowerCase().includes(q);
+        return matchesTrack && matchesLevel && matchesEnroll && matchesQuery;
+      });
+
+      resultsCount.textContent = `Showing ${filtered.length} of ${HERO_DATA.courses.length} courses`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3 class="mb-1">No matching courses found</h3>
+            <p class="text-muted mb-2">Try clearing your search term or selecting "All Tracks".</p>
+            <button class="btn btn-secondary btn-sm" id="resetFiltersBtn">Reset Filters</button>
+          </div>
+        `;
+        document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+          searchInput.value = "";
+          levelSelect.value = "All";
+          enrollSelect.value = "All";
+          activeTrack = "All";
+          trackPills.forEach(p => p.classList.toggle("active", p.dataset.track === "All"));
+          renderCatalog();
+        });
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => `
+        <article class="course-card">
+          <div class="course-thumb">
+            <img src="${c.image}" alt="${c.title}">
+            <span class="course-thumb-badge">${c.track}</span>
+          </div>
+          <div class="course-card-body">
+            <div class="course-card-meta">
+              <span>${c.level}</span>
+              <span>${c.modulesCount} modules • ${c.duration}</span>
+            </div>
+            <h3>${c.title}</h3>
+            <p class="course-card-summary">${c.summary}</p>
+            ${c.enrolled ? `
+              <div style="margin-bottom:0.85rem;">
+                <div class="flex-between" style="font-size:0.75rem; margin-bottom:0.3rem;">
+                  <span class="text-muted">Enrolled Progress</span>
+                  <strong class="text-burgundy">${c.progress}%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${c.progress}%"></div>
+                </div>
+              </div>
+            ` : ""}
+            <div class="course-card-footer">
+              <div style="font-size:0.78rem;">
+                <div class="fw-600 text-burgundy">${c.instructor}</div>
+                <div class="text-muted">${c.lessonsCount} lessons</div>
+              </div>
+              <a href="course.html?id=${c.id}" class="btn ${c.enrolled ? "btn-primary" : "btn-secondary"} btn-sm">
+                ${c.enrolled ? "Open Course" : "View Details"}
+              </a>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    trackPills.forEach(pill => {
+      pill.addEventListener("click", () => {
+        activeTrack = pill.dataset.track;
+        trackPills.forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        renderCatalog();
+      });
+    });
+
+    searchInput.addEventListener("input", renderCatalog);
+    levelSelect.addEventListener("change", renderCatalog);
+    enrollSelect.addEventListener("change", renderCatalog);
+
+    renderCatalog();
+  </script>
+</body>
+</html>

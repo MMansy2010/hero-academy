@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Details — Hero Academy USA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .course-hero {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 2rem;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      align-items: center;
+    }
+
+    .course-hero-thumb {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      border: 1px solid rgba(216, 180, 108, 0.35);
+      box-shadow: var(--shadow-md);
+    }
+
+    .course-hero-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .course-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .outcomes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .outcome-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.85rem;
+      background: var(--ivory);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      color: var(--ink-700);
+    }
+
+    .outcome-item svg {
+      width: 18px;
+      height: 18px;
+      color: var(--gold-600);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Accordion Modules */
+    .module-accordion {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .module-header {
+      width: 100%;
+      background: var(--ivory);
+      border: none;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .module-header:hover {
+      background: var(--parchment);
+    }
+
+    .module-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--burgundy-950);
+    }
+
+    .module-lessons {
+      border-top: 1px solid var(--border-subtle);
+      display: none;
+    }
+
+    .module-card.open .module-lessons {
+      display: block;
+    }
+
+    .lesson-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.15s;
+    }
+
+    .lesson-row:last-child {
+      border-bottom: none;
+    }
+
+    .lesson-row:hover {
+      background: rgba(249, 243, 230, 0.45);
+    }
+
+    .lesson-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-medium);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      color: transparent;
+      transition: all 0.15s;
+    }
+
+    .lesson-check.done {
+      background: var(--success-text);
+      border-color: var(--success-text);
+      color: #FFFFFF;
+    }
+
+    .sticky-sidebar {
+      position: sticky;
+      top: calc(var(--topbar-height) + 1.5rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .resource-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+    }
+
+    .resource-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    @media (max-width: 1020px) {
+      .course-hero,
+      .course-layout {
+        grid-template-columns: 1fr;
+      }
+      .sticky-sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .course-hero {
+        padding: 1.25rem;
+        gap: 1.25rem;
+      }
+      .outcomes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content" id="courseRoot"></main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initAcademyShell({ activePage: "course", breadcrumb: "Course Details" });
+
+    const params = new URLSearchParams(window.location.search);
+    const courseId = params.get("id") || "business-credit-architecture";
+    const course = HERO_DATA.courses.find(c => c.id === courseId) || HERO_DATA.courses[1];
+
+    const root = document.getElementById("courseRoot");
+
+    function renderCourse() {
+      const allLessons = course.modules.flatMap(m => m.lessons);
+      const doneCount = allLessons.filter(l => HeroState.isLessonCompleted(l.id)).length;
+      const pct = allLessons.length ? Math.round((doneCount / allLessons.length) * 100) : 0;
+      const firstLesson = allLessons.find(l => !HeroState.isLessonCompleted(l.id)) || allLessons[0];
+
+      root.innerHTML = `
+        <div class="mb-2">
+          <a href="library.html" class="btn btn-ghost btn-sm">&larr; Back to Study Library</a>
+        </div>
+
+        <section class="card card-editorial course-hero">
+          <div>
+            <div class="flex-center mb-1" style="flex-wrap:wrap;">
+              <span class="badge badge-burgundy">${course.track}</span>
+              <span class="badge badge-gold">${course.level}</span>
+              <span class="text-muted" style="font-size:0.82rem;">${course.duration} • ${course.modules.length} Modules</span>
+            </div>
+            <h1 class="mb-1">${course.title}</h1>
+            <p style="font-size:0.96rem;">${course.summary}</p>
+            <div class="flex-center mt-2" style="flex-wrap:wrap; gap:1rem;">
+              <a href="lesson.html?course=${course.id}&lesson=${firstLesson ? firstLesson.id : ""}" class="btn btn-primary btn-lg">
+                ${doneCount > 0 ? "Continue Course" : "Start Module 1"}
+              </a>
+              <div style="font-size:0.84rem;">
+                <div class="fw-700 text-burgundy">${course.instructor}</div>
+                <div class="text-muted">${course.instructorTitle}</div>
+              </div>
+            </div>
+          </div>
+          <div class="course-hero-thumb">
+            <img src="${course.image}" alt="${course.title}">
+          </div>
+        </section>
+
+        <div class="course-layout">
+          <div>
+            <section class="card card-padded mb-3">
+              <div class="section-eyebrow">What You Will Master</div>
+              <h2>Learning Outcomes</h2>
+              <div class="outcomes-grid">
+                ${course.outcomes.map(o => `
+                  <div class="outcome-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>${o}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+
+            <section>
+              <div class="section-header">
+                <div>
+                  <div class="section-eyebrow">Curriculum Breakdown</div>
+                  <h2>Course Modules &amp; Lessons</h2>
+                </div>
+                <span class="text-muted" style="font-size:0.84rem;">${doneCount} of ${allLessons.length} completed</span>
+              </div>
+              <div class="module-accordion">
+                ${course.modules.map((mod, idx) => `
+                  <div class="module-card ${idx === 0 ? "open" : ""}">
+                    <button class="module-header" type="button">
+                      <div>
+                        <div class="module-title">${mod.title}</div>
+                        <div class="text-muted" style="font-size:0.8rem;">${mod.lessons.length} lessons • ${mod.duration}</div>
+                      </div>
+                      <span class="badge badge-gold">Toggle</span>
+                    </button>
+                    <div class="module-lessons">
+                      ${mod.lessons.map(lesson => {
+                        const isDone = HeroState.isLessonCompleted(lesson.id);
+                        return `
+                          <div class="lesson-row">
+                            <div class="flex-center" style="min-width:0;">
+                              <button class="lesson-check ${isDone ? "done" : ""}" data-lesson="${lesson.id}" title="Mark complete (Prototype)">✓</button>
+                              <div style="min-width:0;">
+                                <div class="fw-600" style="font-size:0.9rem; color:var(--ink-900);">${lesson.title}</div>
+                                <div class="text-muted" style="font-size:0.76rem;">${lesson.type} • ${lesson.duration}</div>
+                              </div>
+                            </div>
+                            <a href="lesson.html?course=${course.id}&lesson=${lesson.id}" class="btn btn-secondary btn-sm">Open</a>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          </div>
+
+          <aside class="sticky-sidebar">
+            <div class="card card-padded">
+              <div class="section-eyebrow">Your Progress</div>
+              <h3 class="mb-1">Curriculum Completion</h3>
+              <div class="flex-between mb-1" style="font-size:0.84rem;">
+                <span class="text-muted">Completed Lessons</span>
+                <strong class="text-burgundy">${doneCount}/${allLessons.length} (${pct}%)</strong>
+              </div>
+              <div class="progress-track mb-2">
+                <div class="progress-fill" style="width:${pct}%"></div>
+              </div>
+              <a href="lesson.html?course=${course.id}&lesson=${firstLesson ? firstLesson.id : ""}" class="btn btn-primary" style="width:100%;">
+                Launch Lesson Player
+              </a>
+            </div>
+
+            <div class="card card-padded">
+              <div class="section-eyebrow">Course Materials</div>
+              <h3 class="mb-1">Workbooks &amp; Checklists</h3>
+              <div class="resource-row">
+                <span>14-Point Lender Compliance Audit.pdf</span>
+                <button class="btn btn-ghost btn-sm download-sim">Download</button>
+              </div>
+              <div class="resource-row">
+                <span>Commercial Bureau Verification Log.xlsx</span>
+                <button class="btn btn-ghost btn-sm download-sim">Download</button>
+              </div>
+              <div class="resource-row">
+                <span>Stewardship Cash-Flow Guardrails.pdf</span>
+                <button class="btn btn-ghost btn-sm download-sim">Download</button>
+              </div>
+            </div>
+
+            <div class="disclaimer-callout">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <div>
+                Educational curriculum only. Hero Academy USA does not guarantee credit score increases, vendor approvals, or loan funding.
+              </div>
+            </div>
+          </aside>
+        </div>
+      `;
+
+      root.querySelectorAll(".module-header").forEach(btn => {
+        btn.addEventListener("click", () => {
+          btn.closest(".module-card").classList.toggle("open");
+        });
+      });
+
+      root.querySelectorAll(".lesson-check").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const added = HeroState.toggleLesson(btn.dataset.lesson);
+          showToast(added ? "Lesson marked as completed (Prototype)." : "Lesson marked incomplete.");
+          renderCourse();
+        });
+      });
+
+      root.querySelectorAll(".download-sim").forEach(btn => {
+        btn.addEventListener("click", () => {
+          showToast("Prototype download: Resource prepared for your study folder.");
+        });
+      });
+    }
+
+    renderCourse();
+  </script>
+</body>
+</html>

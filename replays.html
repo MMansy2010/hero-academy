@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Session Replays — Hero Academy USA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .replays-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .replays-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .replay-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .replay-thumb {
+      position: relative;
+      height: 210px;
+      overflow: hidden;
+    }
+
+    .replay-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+    }
+
+    .replay-duration {
+      position: absolute;
+      bottom: 0.75rem;
+      right: 0.75rem;
+      background: rgba(24, 5, 8, 0.88);
+      color: #FFFFFF;
+      padding: 0.22rem 0.6rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .replay-body {
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .chapter-list {
+      margin: 0.85rem 0 1.15rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--ivory);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--ink-700);
+    }
+
+    .chapter-list div {
+      padding: 0.22rem 0;
+    }
+
+    @media (max-width: 900px) {
+      .replays-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="section-header" style="flex-wrap:wrap;">
+          <div>
+            <div class="section-eyebrow">Recorded Archive</div>
+            <h1>Session Replays</h1>
+          </div>
+          <input type="search" id="replaySearch" class="input" style="max-width:300px;" placeholder="Search replays or speakers...">
+        </div>
+
+        <div class="replays-toolbar">
+          <div class="filter-pills" id="replayTopicPills">
+            <button class="filter-pill active" data-topic="All">All Topics</button>
+            <button class="filter-pill" data-topic="Funding Readiness">Funding Readiness</button>
+            <button class="filter-pill" data-topic="Business Credit">Business Credit</button>
+            <button class="filter-pill" data-topic="Personal Credit">Personal Credit</button>
+            <button class="filter-pill" data-topic="Faith & Stewardship">Faith &amp; Stewardship</button>
+          </div>
+          <span class="text-muted" style="font-size:0.84rem;" id="replayCount"></span>
+        </div>
+
+        <section class="replays-grid" id="replaysGrid"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Replay Player Modal -->
+  <div class="modal-backdrop" id="replayModal">
+    <div class="modal-dialog" style="max-width:680px;">
+      <div class="flex-between mb-2">
+        <span class="badge badge-gold">Prototype Replay Player</span>
+        <button class="btn btn-ghost btn-sm" id="closeReplayModal">Close</button>
+      </div>
+      <h2 id="replayModalTitle" class="mb-1"></h2>
+      <p id="replayModalSpeaker" class="text-muted mb-2" style="font-size:0.86rem;"></p>
+      <div style="background:#1E060A; border-radius:var(--radius-md); padding:3rem 1.5rem; text-align:center; color:#FFFFFF; margin-bottom:1.25rem; border:1px solid var(--border-gold);">
+        <div class="badge badge-gold mb-1">Simulated Video Stream</div>
+        <div style="font-size:0.92rem; opacity:0.88;">Replay playback and chapter jumping are simulated in this frontend prototype.</div>
+      </div>
+      <div id="replayModalChapters"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initAcademyShell({ activePage: "replays", breadcrumb: "Session Replays" });
+
+    let activeTopic = "All";
+    const searchInput = document.getElementById("replaySearch");
+    const grid = document.getElementById("replaysGrid");
+
+    function renderReplays() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = HERO_DATA.replays.filter(r => {
+        const matchTopic = activeTopic === "All" || r.topic === activeTopic;
+        const matchQ = !q || r.title.toLowerCase().includes(q) || r.speaker.toLowerCase().includes(q) || r.summary.toLowerCase().includes(q);
+        return matchTopic && matchQ;
+      });
+
+      document.getElementById("replayCount").textContent = `${filtered.length} recorded sessions`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="card card-padded" style="grid-column:1/-1; text-align:center; padding:3rem 1.5rem;">
+            <h3 class="mb-1">No matching replays found</h3>
+            <p class="text-muted mb-2">Try clearing your search or selecting "All Topics".</p>
+            <button class="btn btn-secondary btn-sm" id="resetReplaysBtn">Reset Filters</button>
+          </div>
+        `;
+        document.getElementById("resetReplaysBtn").addEventListener("click", () => {
+          searchInput.value = "";
+          activeTopic = "All";
+          document.querySelectorAll("#replayTopicPills .filter-pill").forEach(p => p.classList.toggle("active", p.dataset.topic === "All"));
+          renderReplays();
+        });
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => `
+        <article class="replay-card">
+          <div class="replay-thumb">
+            <img src="${r.image}" alt="${r.title}">
+            <span class="replay-duration">${r.duration}</span>
+          </div>
+          <div class="replay-body">
+            <div class="flex-between mb-1">
+              <span class="badge badge-burgundy">${r.topic}</span>
+              <span class="text-muted" style="font-size:0.78rem;">${r.date} • ${r.views} views</span>
+            </div>
+            <h3 style="font-size:1.3rem; margin-bottom:0.45rem;">${r.title}</h3>
+            <p class="text-muted" style="font-size:0.86rem;">${r.summary}</p>
+            <div class="chapter-list">
+              <div class="fw-600 text-burgundy" style="margin-bottom:0.2rem;">Key Chapters</div>
+              ${r.chapters.map(ch => `<div>${ch}</div>`).join("")}
+            </div>
+            <div class="flex-between" style="margin-top:auto;">
+              <span class="fw-600 text-burgundy" style="font-size:0.84rem;">${r.speaker}</span>
+              <button class="btn btn-primary btn-sm watch-replay-btn" data-id="${r.id}">Watch Replay</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".watch-replay-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const rep = HERO_DATA.replays.find(x => x.id === btn.dataset.id);
+          document.getElementById("replayModalTitle").textContent = rep.title;
+          document.getElementById("replayModalSpeaker").textContent = `${rep.speaker} • ${rep.date} • ${rep.duration}`;
+          document.getElementById("replayModalChapters").innerHTML = `
+            <div class="fw-600 text-burgundy mb-1">Chapters</div>
+            ${rep.chapters.map(c => `<div style="padding:0.35rem 0; border-bottom:1px solid var(--border-subtle); font-size:0.85rem;">${c}</div>`).join("")}
+          `;
+          document.getElementById("replayModal").classList.add("open");
+        });
+      });
+    }
+
+    document.getElementById("closeReplayModal").addEventListener("click", () => {
+      document.getElementById("replayModal").classList.remove("open");
+    });
+
+    document.querySelectorAll("#replayTopicPills .filter-pill").forEach(p => {
+      p.addEventListener("click", () => {
+        activeTopic = p.dataset.topic;
+        document.querySelectorAll("#replayTopicPills .filter-pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        renderReplays();
+      });
+    });
+
+    searchInput.addEventListener("input", renderReplays);
+    renderReplays();
+  </script>
+</body>
+</html>

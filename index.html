@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — Hero Academy USA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .dashboard-hero {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 2rem;
+      padding: 2rem 2.25rem;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold-400);
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+
+    .dashboard-hero h1 {
+      color: #FFFFFF;
+      margin-bottom: 0.75rem;
+    }
+
+    .dashboard-hero p {
+      max-width: 560px;
+      font-size: 0.98rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .hero-visual-frame {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(216, 180, 108, 0.4);
+      aspect-ratio: 16 / 10;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-visual-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-visual-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 1rem 1.15rem;
+      background: linear-gradient(180deg, transparent, rgba(28, 5, 9, 0.92));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .hero-visual-overlay .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold-400);
+      font-weight: 700;
+    }
+
+    .hero-visual-overlay .title {
+      font-size: 0.92rem;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* Asymmetric 2-Column Workspace */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .dashboard-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    /* Course Progress Row Card */
+    .enrolled-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .enrolled-card {
+      display: grid;
+      grid-template-columns: 168px 1fr;
+      gap: 1.25rem;
+      padding: 1rem;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .enrolled-card:hover {
+      border-color: var(--border-gold);
+      box-shadow: var(--shadow-md);
+    }
+
+    .enrolled-thumb {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      height: 120px;
+    }
+
+    .enrolled-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .enrolled-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .enrolled-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .enrolled-body h3 {
+      font-size: 1.22rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .enrolled-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    /* Live Spotlight Card */
+    .live-spotlight {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.25rem;
+      align-items: center;
+      padding: 1.35rem 1.5rem;
+      background: linear-gradient(135deg, #FFFFFF 0%, var(--gold-100) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+    }
+
+    /* Rhythm Widget */
+    .rhythm-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    .rhythm-box {
+      padding: 0.85rem;
+      border-radius: var(--radius-md);
+      background: var(--ivory);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .rhythm-value {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--burgundy-900);
+      line-height: 1.1;
+    }
+
+    .rhythm-label {
+      font-size: 0.75rem;
+      color: var(--ink-500);
+      margin-top: 0.2rem;
+    }
+
+    /* Checklist */
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .checklist-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--burgundy-900);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .checklist-item.done span {
+      text-decoration: line-through;
+      color: var(--ink-400);
+    }
+
+    /* Community Mini Feed */
+    .mini-post {
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .mini-post:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .mini-post-title {
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--burgundy-950);
+      margin-bottom: 0.2rem;
+    }
+
+    @media (max-width: 1080px) {
+      .dashboard-hero {
+        grid-template-columns: 1fr;
+      }
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .dashboard-hero {
+        padding: 1.35rem 1.25rem;
+        gap: 1.25rem;
+      }
+      .enrolled-card {
+        grid-template-columns: 1fr;
+      }
+      .enrolled-thumb {
+        height: 160px;
+      }
+      .enrolled-actions {
+        flex-wrap: wrap;
+      }
+      .live-spotlight {
+        grid-template-columns: 1fr;
+        padding: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <!-- Editorial Welcome Hero -->
+        <section class="card card-burgundy dashboard-hero">
+          <div>
+            <div class="hero-eyebrow">
+              <span>Autumn Stewardship Cohort</span>
+              <span>•</span>
+              <span>Week 4 of 8</span>
+            </div>
+            <h1>Welcome back, Marcus.</h1>
+            <p>
+              Build with wisdom, diligence, and integrity. Continue your Business Credit Architecture track or join Thursday’s live underwriting Q&amp;A with our faculty.
+            </p>
+            <div class="hero-actions">
+              <a href="lesson.html?course=business-credit-architecture&lesson=bl6" class="btn btn-gold btn-lg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/></svg>
+                Resume Current Lesson
+              </a>
+              <a href="library.html" class="btn btn-secondary btn-lg">Explore Study Library</a>
+            </div>
+          </div>
+          <div class="hero-visual-frame">
+            <img src="assets/images/hero-study.jpg" alt="Hero Academy study desk with leather notebook and financial charts">
+            <div class="hero-visual-overlay">
+              <div>
+                <div class="label">Up Next in Curriculum</div>
+                <div class="title">Experian Intelliscore &amp; Equifax Business</div>
+              </div>
+              <span class="badge badge-gold">20 min</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Educational Integrity Notice -->
+        <div class="disclaimer-callout mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            <strong>Stewardship &amp; Compliance Notice:</strong> Hero Academy USA provides financial and business credit education only. Progress indicators reflect prototype curriculum completion and never guarantee credit score changes or funding approvals.
+          </div>
+        </div>
+
+        <!-- Asymmetric 2-Column Workspace -->
+        <div class="dashboard-grid">
+          <!-- Left Column -->
+          <div class="dashboard-stack">
+            <section>
+              <div class="section-header">
+                <div>
+                  <div class="section-eyebrow">Active Curriculum</div>
+                  <h2>Continue Your Studies</h2>
+                </div>
+                <a href="library.html" class="btn btn-ghost btn-sm">View All Courses &rarr;</a>
+              </div>
+              <div class="enrolled-list" id="enrolledCoursesList"></div>
+            </section>
+
+            <section>
+              <div class="section-header">
+                <div>
+                  <div class="section-eyebrow">Live Faculty Coaching</div>
+                  <h2>Upcoming Workshop</h2>
+                </div>
+                <a href="live.html" class="btn btn-ghost btn-sm">All Live Sessions &rarr;</a>
+              </div>
+              <div class="live-spotlight" id="nextLiveSpotlight"></div>
+            </section>
+          </div>
+
+          <!-- Right Column -->
+          <aside class="dashboard-stack">
+            <!-- Weekly Study Rhythm -->
+            <div class="card card-padded">
+              <div class="flex-between mb-1">
+                <div>
+                  <div class="section-eyebrow">Study Rhythm</div>
+                  <h3>Weekly Diligence</h3>
+                </div>
+                <span class="badge badge-gold">Prototype</span>
+              </div>
+              <div class="rhythm-stats">
+                <div class="rhythm-box">
+                  <div class="rhythm-value" id="completedLessonsCount">0</div>
+                  <div class="rhythm-label">Lessons Completed</div>
+                </div>
+                <div class="rhythm-box">
+                  <div class="rhythm-value">6 Days</div>
+                  <div class="rhythm-label">Active Study Streak</div>
+                </div>
+              </div>
+              <div class="flex-between mb-1" style="font-size: 0.82rem;">
+                <span class="text-muted">Weekly Study Goal</span>
+                <strong class="text-burgundy">3.25 / 4.5 hrs</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 72%;"></div>
+              </div>
+            </div>
+
+            <!-- Action Checklist -->
+            <div class="card card-padded">
+              <div class="section-eyebrow">Practical Readiness</div>
+              <h3 class="mb-1">This Week’s Stewardship Steps</h3>
+              <p class="text-muted" style="font-size: 0.82rem;">Check off items as you complete them in your own business records.</p>
+              <div id="stewardshipChecklist"></div>
+            </div>
+
+            <!-- Community Fellowship -->
+            <div class="card card-padded">
+              <div class="flex-between mb-1">
+                <div>
+                  <div class="section-eyebrow">Fellowship</div>
+                  <h3>Community Highlights</h3>
+                </div>
+                <a href="community.html" class="btn btn-ghost btn-sm">Open Forum</a>
+              </div>
+              <div id="communityHighlights"></div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initAcademyShell({ activePage: "dashboard", breadcrumb: "Student Dashboard" });
+
+    const state = HeroState.get();
+    document.getElementById("completedLessonsCount").textContent = state.completedLessons.length;
+
+    // Render Enrolled Courses
+    const enrolledList = document.getElementById("enrolledCoursesList");
+    const enrolledCourses = HERO_DATA.courses.filter(c => c.enrolled);
+
+    enrolledList.innerHTML = enrolledCourses.map(course => {
+      const allLessons = course.modules.flatMap(m => m.lessons);
+      const doneCount = allLessons.filter(l => HeroState.isLessonCompleted(l.id)).length;
+      const pct = allLessons.length ? Math.round((doneCount / allLessons.length) * 100) : course.progress;
+      const nextLesson = allLessons.find(l => !HeroState.isLessonCompleted(l.id)) || allLessons[0];
+
+      return `
+        <article class="enrolled-card">
+          <div class="enrolled-thumb">
+            <img src="${course.image}" alt="${course.title}">
+          </div>
+          <div class="enrolled-body">
+            <div>
+              <div class="enrolled-meta">
+                <span class="badge badge-burgundy">${course.track}</span>
+                <span class="text-muted" style="font-size:0.78rem;">${doneCount}/${allLessons.length} lessons • ${course.duration}</span>
+              </div>
+              <h3>${course.title}</h3>
+              <p class="text-muted" style="font-size:0.84rem; margin-bottom:0.6rem;">Instructor: ${course.instructor}</p>
+            </div>
+            <div>
+              <div class="flex-between" style="font-size:0.78rem; margin-bottom:0.35rem;">
+                <span class="text-muted">Curriculum Progress</span>
+                <strong class="text-burgundy">${pct}%</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%"></div>
+              </div>
+              <div class="enrolled-actions">
+                <a href="course.html?id=${course.id}" class="btn btn-secondary btn-sm">View Syllabus</a>
+                <a href="lesson.html?course=${course.id}&lesson=${nextLesson ? nextLesson.id : ""}" class="btn btn-primary btn-sm">Continue Lesson</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    // Render Next Live Session
+    const nextLive = HERO_DATA.liveSessions[0];
+    const rsvped = HeroState.isRsvped(nextLive.id);
+    const liveEl = document.getElementById("nextLiveSpotlight");
+    liveEl.innerHTML = `
+      <div>
+        <div class="flex-center mb-1">
+          <span class="badge badge-live">Next Live Session</span>
+          <span class="badge badge-gold">${nextLive.dateLabel} • ${nextLive.time}</span>
+        </div>
+        <h3 class="mb-1">${nextLive.title}</h3>
+        <p style="font-size:0.88rem; margin-bottom:0.5rem;">${nextLive.description}</p>
+        <div class="text-muted" style="font-size:0.8rem;">Hosted by <strong>${nextLive.host}</strong> (${nextLive.hostRole}) • ${nextLive.rsvpCount} RSVPs</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.5rem;">
+        <button class="btn ${rsvped ? "btn-secondary" : "btn-primary"}" id="dashRsvpBtn">
+          ${rsvped ? "✓ Seat Reserved" : "Reserve Seat (RSVP)"}
+        </button>
+        <a href="live.html" class="btn btn-ghost btn-sm">View Room Details</a>
+      </div>
+    `;
+
+    document.getElementById("dashRsvpBtn").addEventListener("click", (e) => {
+      const added = HeroState.toggleRsvp(nextLive.id);
+      e.target.className = `btn ${added ? "btn-secondary" : "btn-primary"}`;
+      e.target.textContent = added ? "✓ Seat Reserved" : "Reserve Seat (RSVP)";
+      showToast(added ? "Seat reserved for Thursday's Live Q&A." : "RSVP removed.");
+    });
+
+    // Render Stewardship Checklist
+    const checklistItems = [
+      { id: "chk-1", text: "Pull consumer reports via AnnualCreditReport.com" },
+      { id: "chk-2", text: "Confirm Secretary of State & EIN address match" },
+      { id: "chk-3", text: "Complete Module 2 DSCR & cash-flow buffer sheet" },
+      { id: "chk-4", text: "Post your weekly accountability goal in Fellowship" }
+    ];
+    const checklistEl = document.getElementById("stewardshipChecklist");
+    checklistEl.innerHTML = checklistItems.map(item => {
+      const checked = HeroState.isChecklistChecked(item.id);
+      return `
+        <label class="checklist-item ${checked ? "done" : ""}" data-id="${item.id}">
+          <input type="checkbox" ${checked ? "checked" : ""}>
+          <span style="font-size:0.85rem;">${item.text}</span>
+        </label>
+      `;
+    }).join("");
+
+    checklistEl.querySelectorAll(".checklist-item").forEach(row => {
+      row.querySelector("input").addEventListener("change", () => {
+        const checked = HeroState.toggleChecklist(row.dataset.id);
+        row.classList.toggle("done", checked);
+      });
+    });
+
+    // Render Community Highlights
+    const commEl = document.getElementById("communityHighlights");
+    commEl.innerHTML = HERO_DATA.communityPosts.slice(0, 2).map(post => `
+      <div class="mini-post">
+        <div class="flex-between mb-1">
+          <span class="badge badge-burgundy">${post.channel}</span>
+          <span class="text-muted" style="font-size:0.74rem;">${post.time}</span>
+        </div>
+        <div class="mini-post-title">${post.title}</div>
+        <div class="text-muted" style="font-size:0.78rem;">by ${post.author} • ${post.likes} likes • ${post.comments} replies</div>
+      </div>
+    `).join("");
+  </script>
+</body>
+</html>

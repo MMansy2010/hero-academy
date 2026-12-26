@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Reports — Hero Academy USA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .reports-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .reports-main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 1.25rem;
+      height: 220px;
+      padding: 1.25rem 0.75rem 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-pair {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 165px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .bar-fill-primary {
+      width: 24px;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, var(--burgundy-800), var(--crimson-600));
+      transition: height 0.35s var(--ease);
+    }
+
+    .bar-fill-gold {
+      width: 24px;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, var(--gold-400), var(--gold-600));
+      transition: height 0.35s var(--ease);
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.8rem;
+      color: var(--ink-500);
+      margin-top: 0.85rem;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 0.35rem;
+    }
+
+    @media (max-width: 1080px) {
+      .reports-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .reports-main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .reports-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .bar-chart {
+        gap: 0.5rem;
+      }
+      .bar-fill-primary,
+      .bar-fill-gold {
+        width: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="section-header" style="flex-wrap:wrap;">
+          <div>
+            <div class="section-eyebrow">Academic &amp; Stewardship Analytics</div>
+            <h1>Admin Reports</h1>
+          </div>
+          <div class="flex-center" style="flex-wrap:wrap;">
+            <select id="reportCohortFilter" class="select" style="width:210px;">
+              <option value="all">All Active Cohorts (30d)</option>
+              <option value="autumn">Autumn Stewardship Cohort</option>
+              <option value="winter">Winter Foundations Cohort</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="exportCsvBtn">Export CSV Summary</button>
+          </div>
+        </div>
+
+        <div class="disclaimer-callout mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            <strong>Educational Telemetry Only:</strong> Reports track curriculum engagement, lesson completion, and workshop attendance using sample prototype data.
+          </div>
+        </div>
+
+        <section class="reports-kpi-grid">
+          <div class="card card-padded">
+            <div class="section-eyebrow">Lesson Completions</div>
+            <div style="font-family:var(--font-display); font-size:2.1rem; font-weight:700; color:var(--burgundy-950);" id="kpiCompletions">1,501</div>
+            <div class="text-muted" style="font-size:0.78rem;">Last 4 weeks • Prototype data</div>
+          </div>
+          <div class="card card-padded">
+            <div class="section-eyebrow">Live Session Attendance</div>
+            <div style="font-family:var(--font-display); font-size:2.1rem; font-weight:700; color:var(--burgundy-950);" id="kpiAttendance">759</div>
+            <div class="text-muted" style="font-size:0.78rem;">Avg. 190 members per week</div>
+          </div>
+          <div class="card card-padded">
+            <div class="section-eyebrow">Workbook Submissions</div>
+            <div style="font-family:var(--font-display); font-size:2.1rem; font-weight:700; color:var(--burgundy-950);">84%</div>
+            <div class="text-muted" style="font-size:0.78rem;">14-Point Compliance &amp; DSCR sheets</div>
+          </div>
+          <div class="card card-burgundy card-padded">
+            <div class="section-eyebrow" style="color:var(--gold-400);">Student Satisfaction</div>
+            <div style="font-family:var(--font-display); font-size:2.1rem; font-weight:700; color:#FFFFFF;">4.9 / 5.0</div>
+            <div style="font-size:0.78rem; color:rgba(250,247,242,0.8);">Based on 142 post-workshop surveys</div>
+          </div>
+        </section>
+
+        <div class="reports-main-grid">
+          <section class="card card-padded">
+            <div class="section-eyebrow">4-Week Trend</div>
+            <h2>Weekly Lessons &amp; Live Attendance</h2>
+            <div class="bar-chart" id="weeklyBarChart"></div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:var(--burgundy-800);"></span>Lessons Completed</span>
+              <span><span class="legend-dot" style="background:var(--gold-500);"></span>Live Attendance</span>
+            </div>
+          </section>
+
+          <section class="card card-padded">
+            <div class="section-eyebrow">Curriculum Health</div>
+            <h2 class="mb-2">Track Completion Rates</h2>
+            <div id="trackRatesList" style="display:flex; flex-direction:column; gap:1rem;"></div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-padded" style="border-bottom:1px solid var(--border-subtle);">
+            <div class="section-eyebrow">Detailed Breakdown</div>
+            <h3>Track Engagement Summary</h3>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Curriculum Track</th>
+                  <th>Enrolled Students</th>
+                  <th>Completion Rate</th>
+                  <th>Avg. Weekly Study</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initAcademyShell({ activePage: "reports", breadcrumb: "Admin Reports" });
+
+    function renderReports(scale = 1) {
+      const engagement = HERO_DATA.adminReports.weeklyEngagement;
+      const maxVal = 450;
+
+      document.getElementById("weeklyBarChart").innerHTML = engagement.map(w => {
+        const lVal = Math.round(w.lessonsCompleted * scale);
+        const aVal = Math.round(w.liveAttendance * scale);
+        const lH = Math.max(18, Math.round((lVal / maxVal) * 160));
+        const aH = Math.max(14, Math.round((aVal / maxVal) * 160));
+        return `
+          <div class="bar-col">
+            <div class="bar-pair">
+              <div class="bar-fill-primary" style="height:${lH}px;" title="${lVal} lessons"></div>
+              <div class="bar-fill-gold" style="height:${aH}px;" title="${aVal} attendees"></div>
+            </div>
+            <div class="text-muted" style="font-size:0.78rem; font-weight:600;">${w.week}</div>
+          </div>
+        `;
+      }).join("");
+
+      const tracks = HERO_DATA.adminReports.completionByTrack;
+      document.getElementById("trackRatesList").innerHTML = tracks.map(t => `
+        <div>
+          <div class="flex-between mb-1" style="font-size:0.86rem;">
+            <span class="fw-600 text-burgundy">${t.track}</span>
+            <strong>${t.completionRate}%</strong>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${t.completionRate}%;"></div></div>
+        </div>
+      `).join("");
+
+      document.getElementById("reportsTableBody").innerHTML = tracks.map(t => `
+        <tr>
+          <td class="fw-600 text-burgundy">${t.track}</td>
+          <td>${Math.round(t.enrolled * scale)}</td>
+          <td><span class="badge badge-gold">${t.completionRate}%</span></td>
+          <td>${t.avgHours} hrs / week</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("reportCohortFilter").addEventListener("change", (e) => {
+      const val = e.target.value;
+      const scale = val === "all" ? 1 : val === "autumn" ? 0.68 : 0.32;
+      document.getElementById("kpiCompletions").textContent = Math.round(1501 * scale).toLocaleString();
+      document.getElementById("kpiAttendance").textContent = Math.round(759 * scale).toLocaleString();
+      renderReports(scale);
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      showToast("Prototype export: Cohort engagement summary CSV generated.");
+    });
+
+    renderReports(1);
+  </script>
+</body>
+</html>

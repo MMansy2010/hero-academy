@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Video Settings — Hero Academy USA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .video-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .video-settings-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.35fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .setting-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .toggle-switch {
+      width: 44px;
+      height: 24px;
+      accent-color: var(--burgundy-900);
+      cursor: pointer;
+    }
+
+    @media (max-width: 1080px) {
+      .video-settings-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .video-kpi-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="section-header" style="flex-wrap:wrap;">
+          <div>
+            <div class="section-eyebrow">Media &amp; Playback Governance</div>
+            <h1>Admin Video Settings</h1>
+          </div>
+          <button class="btn btn-primary btn-sm" id="saveVideoSettingsBtn">Save Configuration</button>
+        </div>
+
+        <div class="disclaimer-callout mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            <strong>Simulated Media Pipeline:</strong> Storage metrics, HLS presets, and domain-lock toggles below represent UI configuration controls for the Hero Academy USA prototype. No external video hosting, CDN, or WebRTC server is connected.
+          </div>
+        </div>
+
+        <section class="video-kpi-strip">
+          <div class="card card-padded">
+            <div class="section-eyebrow">Prototype Media Vault</div>
+            <div style="font-family:var(--font-display); font-size:2rem; font-weight:700; color:var(--burgundy-950);">42.6 GB / 250 GB</div>
+            <div class="progress-track mt-1"><div class="progress-fill" style="width:17%;"></div></div>
+            <div class="text-muted mt-1" style="font-size:0.78rem;">88 encoded lesson &amp; replay assets</div>
+          </div>
+          <div class="card card-padded">
+            <div class="section-eyebrow">Caption Coverage</div>
+            <div style="font-family:var(--font-display); font-size:2rem; font-weight:700; color:var(--burgundy-950);">100%</div>
+            <div class="text-muted mt-1" style="font-size:0.8rem;">English VTT transcripts attached across active courses</div>
+          </div>
+          <div class="card card-burgundy card-padded">
+            <div class="section-eyebrow" style="color:var(--gold-400);">Player Security</div>
+            <div style="font-family:var(--font-display); font-size:2rem; font-weight:700; color:#FFFFFF;">Domain Locked</div>
+            <div style="font-size:0.8rem; color:rgba(250,247,242,0.8); margin-top:0.25rem;">Restricted to heroacademyusa.org (Simulated)</div>
+          </div>
+        </section>
+
+        <div class="video-settings-layout">
+          <section class="card card-padded">
+            <div class="section-eyebrow">Player &amp; Encoding Defaults</div>
+            <h2 class="mb-2">Playback Policies</h2>
+
+            <div class="setting-row">
+              <div>
+                <div class="fw-600 text-burgundy">Default Streaming Resolution</div>
+                <div class="text-muted" style="font-size:0.8rem;">Target quality preset for Lesson Player &amp; Replays</div>
+              </div>
+              <select id="resSelect" class="select" style="width:150px;">
+                <option value="Auto">Auto (ABR)</option>
+                <option value="1080p">1080p HD</option>
+                <option value="720p">720p Standard</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="fw-600 text-burgundy">Auto-Enable Closed Captions</div>
+                <div class="text-muted" style="font-size:0.8rem;">Display VTT captions by default for accessibility</div>
+              </div>
+              <input type="checkbox" class="toggle-switch" id="ccDefault" checked>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="fw-600 text-burgundy">Dynamic Student Watermark</div>
+                <div class="text-muted" style="font-size:0.8rem;">Overlay subtle member ID on proprietary workbooks &amp; replays</div>
+              </div>
+              <input type="checkbox" class="toggle-switch" id="watermarkToggle" checked>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="fw-600 text-burgundy">Allow Playback Speed Controls</div>
+                <div class="text-muted" style="font-size:0.8rem;">Enable 1.0x, 1.25x, and 1.5x speed presets</div>
+              </div>
+              <input type="checkbox" class="toggle-switch" id="speedToggle" checked>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="fw-600 text-burgundy">Restrict Off-Domain Embedding</div>
+                <div class="text-muted" style="font-size:0.8rem;">Prevent external sites from framing academy video streams</div>
+              </div>
+              <input type="checkbox" class="toggle-switch" id="domainLockToggle" checked>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-padded flex-between" style="border-bottom:1px solid var(--border-subtle);">
+              <div>
+                <div class="section-eyebrow">Asset Inventory</div>
+                <h3>Recent Video Assets</h3>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="simUploadBtn">+ Simulate Upload</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Asset Name</th>
+                    <th>Course</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="videoAssetsBody">
+                  <tr>
+                    <td>
+                      <div class="fw-600 text-burgundy">mod2-intelliscore-v2.mp4</div>
+                      <div class="text-muted" style="font-size:0.74rem;">1080p • VTT Attached</div>
+                    </td>
+                    <td>Business Credit Architecture</td>
+                    <td>20:40</td>
+                    <td><span class="badge badge-success">Ready</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="fw-600 text-burgundy">underwriting-5cs-intro.mp4</div>
+                      <div class="text-muted" style="font-size:0.74rem;">1080p • VTT Attached</div>
+                    </td>
+                    <td>Funding Readiness Mastery</td>
+                    <td>21:00</td>
+                    <td><span class="badge badge-success">Ready</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="fw-600 text-burgundy">dec10-mca-vs-loc-replay.mp4</div>
+                      <div class="text-muted" style="font-size:0.74rem;">720p • Chapters Indexed</div>
+                    </td>
+                    <td>Session Replays</td>
+                    <td>58:14</td>
+                    <td><span class="badge badge-success">Published</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="fw-600 text-burgundy">sba-413-walkthrough-draft.mp4</div>
+                      <div class="text-muted" style="font-size:0.74rem;">Processing captions</div>
+                    </td>
+                    <td>SBA Relationship Lab</td>
+                    <td>25:00</td>
+                    <td><span class="badge badge-warning">Draft</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initAcademyShell({ activePage: "video-settings", breadcrumb: "Admin Video Settings" });
+
+    document.getElementById("saveVideoSettingsBtn").addEventListener("click", () => {
+      showToast("Video governance settings saved for this prototype session.");
+    });
+
+    document.getElementById("simUploadBtn").addEventListener("click", () => {
+      showToast("Prototype simulation: Video upload & transcoding require a connected media backend.");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Calendar — Hero Academy USA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .calendar-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) 360px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .calendar-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-top: 1px solid var(--border-subtle);
+      border-left: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .cal-weekday {
+      padding: 0.7rem 0.5rem;
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-500);
+      background: var(--ivory);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .cal-cell {
+      min-height: 108px;
+      padding: 0.5rem;
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .cal-cell:hover {
+      background: var(--ivory);
+    }
+
+    .cal-cell.selected {
+      background: var(--gold-100);
+      box-shadow: inset 0 0 0 2px var(--gold-500);
+    }
+
+    .cal-cell.other-month {
+      background: #FBF9F6;
+      color: var(--ink-400);
+    }
+
+    .cal-day-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      width: 26px;
+      height: 26px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .cal-cell.today .cal-day-num {
+      background: var(--burgundy-900);
+      color: #FFFFFF;
+    }
+
+    .cal-event-chip {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      background: var(--info-bg);
+      color: var(--burgundy-900);
+      border-left: 3px solid var(--crimson-600);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-event-chip.prayer {
+      background: var(--gold-100);
+      color: #704E10;
+      border-left-color: var(--gold-500);
+    }
+
+    .agenda-card {
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      background: var(--ivory);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 0.85rem;
+    }
+
+    @media (max-width: 1100px) {
+      .calendar-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cal-cell {
+        min-height: 72px;
+      }
+      .cal-event-chip {
+        font-size: 0.62rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="section-header" style="flex-wrap:wrap;">
+          <div>
+            <div class="section-eyebrow">Academy Schedule</div>
+            <h1>Community Calendar</h1>
+          </div>
+          <div class="filter-pills" id="calCategoryPills">
+            <button class="filter-pill active" data-cat="All">All Events</button>
+            <button class="filter-pill" data-cat="Live Coaching">Live Coaching</button>
+            <button class="filter-pill" data-cat="Q&A Office Hours">Office Hours</button>
+            <button class="filter-pill" data-cat="Prayer & Stewardship">Prayer &amp; Stewardship</button>
+            <button class="filter-pill" data-cat="Cohort Deadline">Deadlines</button>
+          </div>
+        </div>
+
+        <div class="calendar-layout">
+          <section class="card card-padded">
+            <div class="calendar-toolbar">
+              <div class="flex-center">
+                <button class="btn btn-secondary btn-sm" id="prevMonthBtn">&larr;</button>
+                <h2 id="monthTitle" style="min-width:190px; text-align:center;">December 2026</h2>
+                <button class="btn btn-secondary btn-sm" id="nextMonthBtn">&rarr;</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="todayBtn">Jump to Dec 16</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </section>
+
+          <aside class="card card-padded">
+            <div class="section-eyebrow">Selected Day</div>
+            <h3 id="selectedDateHeading" class="mb-2">Wednesday, Dec 16, 2026</h3>
+            <div id="dayAgendaList"></div>
+            <hr style="border:none; border-top:1px solid var(--border-subtle); margin:1.25rem 0;">
+            <div class="section-eyebrow">Upcoming Highlights</div>
+            <h4 class="mb-1">This Month’s Key Dates</h4>
+            <div id="upcomingEventsList"></div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initAcademyShell({ activePage: "calendar", breadcrumb: "Community Calendar" });
+
+    let viewYear = 2026;
+    let viewMonth = 11; // 0-indexed -> December
+    let selectedIso = "2026-12-17";
+    let activeCategory = "All";
+
+    const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const WEEKDAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+    function toIso(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+
+    function renderCalendar() {
+      document.getElementById("monthTitle").textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+      const grid = document.getElementById("calendarGrid");
+
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+      let html = WEEKDAYS.map(w => `<div class="cal-weekday">${w}</div>`).join("");
+
+      for (let i = firstDay - 1; i >= 0; i--) {
+        html += `<div class="cal-cell other-month"><span class="cal-day-num">${prevMonthDays - i}</span></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = toIso(viewYear, viewMonth, day);
+        const dayEvents = HERO_DATA.calendarEvents.filter(ev =>
+          ev.date === iso && (activeCategory === "All" || ev.category === activeCategory)
+        );
+        const isToday = iso === "2026-12-16";
+        const isSelected = iso === selectedIso;
+
+        html += `
+          <div class="cal-cell ${isToday ? "today" : ""} ${isSelected ? "selected" : ""}" data-iso="${iso}">
+            <span class="cal-day-num">${day}</span>
+            ${dayEvents.map(ev => `
+              <div class="cal-event-chip ${ev.category.includes("Prayer") ? "prayer" : ""}" title="${ev.title}">${ev.title}</div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+
+      grid.querySelectorAll(".cal-cell[data-iso]").forEach(cell => {
+        cell.addEventListener("click", () => {
+          selectedIso = cell.dataset.iso;
+          renderCalendar();
+          renderAgenda();
+        });
+      });
+    }
+
+    function formatReadableDate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function renderAgenda() {
+      document.getElementById("selectedDateHeading").textContent = formatReadableDate(selectedIso);
+      const matches = HERO_DATA.calendarEvents.filter(ev => ev.date === selectedIso);
+      const list = document.getElementById("dayAgendaList");
+
+      if (!matches.length) {
+        list.innerHTML = `<p class="text-muted" style="font-size:0.86rem;">No live events scheduled on this date. Select Dec 17, 18, 21, or 23 to inspect sessions.</p>`;
+      } else {
+        list.innerHTML = matches.map(ev => {
+          const saved = HeroState.isEventSaved(ev.id);
+          return `
+            <div class="agenda-card">
+              <div class="flex-between mb-1">
+                <span class="badge badge-burgundy">${ev.category}</span>
+                <span class="text-muted" style="font-size:0.78rem;">${ev.time}</span>
+              </div>
+              <div class="fw-700 text-burgundy mb-1">${ev.title}</div>
+              <div class="text-muted mb-2" style="font-size:0.8rem;">Host: ${ev.host}</div>
+              <button class="btn ${saved ? "btn-secondary" : "btn-primary"} btn-sm save-ev-btn" data-id="${ev.id}">
+                ${saved ? "✓ Added to My Schedule" : "Add to My Schedule"}
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        list.querySelectorAll(".save-ev-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const added = HeroState.toggleSavedEvent(btn.dataset.id);
+            showToast(added ? "Added to your personal schedule." : "Removed from schedule.");
+            renderAgenda();
+          });
+        });
+      }
+
+      const upList = document.getElementById("upcomingEventsList");
+      upList.innerHTML = HERO_DATA.calendarEvents.slice(4, 8).map(ev => `
+        <div style="padding:0.55rem 0; border-bottom:1px solid var(--border-subtle); font-size:0.82rem;">
+          <div class="fw-600 text-burgundy">${ev.title}</div>
+          <div class="text-muted">${ev.date} • ${ev.time}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      viewMonth--;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      viewMonth++;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      viewYear = 2026;
+      viewMonth = 11;
+      selectedIso = "2026-12-16";
+      renderCalendar();
+      renderAgenda();
+    });
+
+    document.querySelectorAll("#calCategoryPills .filter-pill").forEach(p => {
+      p.addEventListener("click", () => {
+        activeCategory = p.dataset.cat;
+        document.querySelectorAll("#calCategoryPills .filter-pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        renderCalendar();
+      });
+    });
+
+    renderCalendar();
+    renderAgenda();
+  </script>
+</body>
+</html>

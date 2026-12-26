@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson Editor — Hero Academy USA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1.5fr) 310px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .lesson-outline-item {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      transition: background 0.15s;
+    }
+
+    .lesson-outline-item:hover {
+      background: var(--parchment);
+    }
+
+    .lesson-outline-item.active {
+      background: var(--info-bg);
+      border-color: rgba(74, 14, 23, 0.2);
+    }
+
+    .field-group {
+      margin-bottom: 1.15rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--burgundy-900);
+      margin-bottom: 0.4rem;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .preview-stage {
+      background: linear-gradient(145deg, var(--burgundy-950), var(--burgundy-800));
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      border: 1px solid rgba(216, 180, 108, 0.4);
+    }
+
+    .checklist-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--ivory);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      margin-bottom: 0.45rem;
+    }
+
+    @media (max-width: 1200px) {
+      .editor-grid {
+        grid-template-columns: 250px minmax(0, 1fr);
+      }
+      .editor-preview-rail {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .editor-grid {
+        grid-template-columns: 1fr;
+      }
+      .field-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="section-header" style="flex-wrap:wrap;">
+          <div>
+            <div class="section-eyebrow">Curriculum Authoring Studio</div>
+            <h1>Lesson Editor</h1>
+          </div>
+          <div class="flex-center" style="flex-wrap:wrap;">
+            <a href="lesson.html?course=business-credit-architecture&lesson=bl6" class="btn btn-secondary btn-sm">Open Student Player</a>
+            <button class="btn btn-gold btn-sm" id="saveDraftBtn">Save Draft</button>
+            <button class="btn btn-primary btn-sm" id="publishLessonBtn">Publish Changes</button>
+          </div>
+        </div>
+
+        <div class="disclaimer-callout mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            <strong>Prototype Authoring Mode:</strong> Edits made in this Lesson Editor update the live in-memory preview for this session. No external CMS or video upload backend is connected.
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <!-- Left: Course & Lesson Selector -->
+          <aside class="card card-padded">
+            <div class="field-group">
+              <label class="field-label" for="editorCourseSelect">Select Course</label>
+              <select id="editorCourseSelect" class="select"></select>
+            </div>
+            <div class="flex-between mb-1">
+              <span class="section-eyebrow" style="margin:0;">Curriculum Outline</span>
+              <button class="btn btn-ghost btn-sm" id="addLessonBtn">+ New</button>
+            </div>
+            <div id="editorOutlineList" style="display:flex; flex-direction:column; gap:0.25rem; max-height:480px; overflow-y:auto;"></div>
+          </aside>
+
+          <!-- Center: Lesson Form -->
+          <section class="card card-padded">
+            <div class="flex-between mb-2">
+              <div>
+                <div class="section-eyebrow">Editing Lesson</div>
+                <h2 id="editorHeading">Lesson Details</h2>
+              </div>
+              <span class="badge badge-success" id="lessonStatusBadge">Published</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="edTitle">Lesson Title</label>
+              <input type="text" id="edTitle" class="input">
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="field-label" for="edType">Format</label>
+                <select id="edType" class="select">
+                  <option value="Video">Video</option>
+                  <option value="Workbook">Workbook</option>
+                  <option value="Case Study">Case Study</option>
+                  <option value="Template">Template</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="edDuration">Duration (MM:SS)</label>
+                <input type="text" id="edDuration" class="input" placeholder="20:40">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="edVideoRef">Video Asset Reference (Simulated)</label>
+              <input type="text" id="edVideoRef" class="input" value="ha-video-vault/business-credit/mod2-intelliscore-v2.mp4">
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="edNotes">Key Stewardship Takeaways &amp; Lesson Notes</label>
+              <textarea id="edNotes" class="textarea" rows="4">Commercial credit bureaus evaluate business entities separately from consumer files, focusing on verified business identity, public filings, and consistent vendor payment behavior.</textarea>
+            </div>
+
+            <div class="field-group" style="margin-bottom:0;">
+              <div class="flex-between mb-1">
+                <label class="field-label" style="margin:0;">Student Action Steps</label>
+                <button type="button" class="btn btn-ghost btn-sm" id="addStepBtn">+ Add Step</button>
+              </div>
+              <div id="actionStepsContainer"></div>
+            </div>
+          </section>
+
+          <!-- Right: Live Preview & Governance -->
+          <aside class="editor-preview-rail" style="display:flex; flex-direction:column; gap:1.25rem;">
+            <div class="card card-padded">
+              <div class="section-eyebrow">Live Card Preview</div>
+              <h3 class="mb-1">Student View</h3>
+              <div class="preview-stage">
+                <span class="badge badge-gold mb-1" id="prevBadge">Video • 20:40</span>
+                <h4 style="color:#FFFFFF; margin-bottom:0.4rem;" id="prevTitle">Lesson Title</h4>
+                <p style="font-size:0.8rem; color:rgba(250,247,242,0.8);" id="prevNotes"></p>
+              </div>
+            </div>
+
+            <div class="card card-padded">
+              <div class="section-eyebrow">Compliance Guardrail</div>
+              <h4 class="mb-1">Editorial Standards</h4>
+              <p class="text-muted" style="font-size:0.82rem;">
+                Before publishing, confirm that lesson copy avoids promising credit score increases or guaranteed funding approvals, and frames credit tools around responsible stewardship.
+              </p>
+              <label class="flex-center" style="font-size:0.82rem; margin-top:0.5rem; cursor:pointer;">
+                <input type="checkbox" checked style="accent-color:var(--burgundy-900);">
+                <span>Verified compliance &amp; scripture alignment</span>
+              </label>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initAcademyShell({ activePage: "lesson-editor", breadcrumb: "Lesson Editor" });
+
+    const courseSelect = document.getElementById("editorCourseSelect");
+    const outlineList = document.getElementById("editorOutlineList");
+    const edTitle = document.getElementById("edTitle");
+    const edType = document.getElementById("edType");
+    const edDuration = document.getElementById("edDuration");
+    const edNotes = document.getElementById("edNotes");
+
+    let selectedCourse = HERO_DATA.courses[1];
+    let selectedLesson = selectedCourse.modules[1]?.lessons[1] || selectedCourse.modules[0].lessons[0];
+    let actionSteps = [
+      "Verify business address format matches USPS standard",
+      "Confirm NAICS industry code is accurate across filings",
+      "Save PDF copy of your commercial profile baseline"
+    ];
+
+    courseSelect.innerHTML = HERO_DATA.courses.map(c => `<option value="${c.id}">${c.title}</option>`).join("");
+    courseSelect.value = selectedCourse.id;
+
+    function renderOutline() {
+      outlineList.innerHTML = selectedCourse.modules.map(m => `
+        <div style="font-size:0.72rem; font-weight:700; color:var(--ink-500); text-transform:uppercase; letter-spacing:0.08em; padding:0.6rem 0.5rem 0.2rem;">${m.title}</div>
+        ${m.lessons.map(l => `
+          <button type="button" class="lesson-outline-item ${l.id === selectedLesson.id ? "active" : ""}" data-lid="${l.id}">
+            <span class="fw-600" style="font-size:0.84rem; color:var(--burgundy-950);">${l.title}</span>
+            <span class="text-muted" style="font-size:0.74rem;">${l.type} • ${l.duration}</span>
+          </button>
+        `).join("")}
+      `).join("");
+
+      outlineList.querySelectorAll(".lesson-outline-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const all = selectedCourse.modules.flatMap(m => m.lessons);
+          selectedLesson = all.find(x => x.id === btn.dataset.lid);
+          loadLessonIntoForm();
+          renderOutline();
+        });
+      });
+    }
+
+    function renderSteps() {
+      const box = document.getElementById("actionStepsContainer");
+      box.innerHTML = actionSteps.map((st, idx) => `
+        <div class="checklist-chip">
+          <span>${st}</span>
+          <button type="button" class="btn btn-ghost btn-sm remove-step" data-idx="${idx}" style="padding:0.15rem 0.45rem;">✕</button>
+        </div>
+      `).join("");
+      box.querySelectorAll(".remove-step").forEach(b => {
+        b.addEventListener("click", () => {
+          actionSteps.splice(Number(b.dataset.idx), 1);
+          renderSteps();
+        });
+      });
+    }
+
+    function syncPreview() {
+      document.getElementById("prevTitle").textContent = edTitle.value || "Untitled Lesson";
+      document.getElementById("prevBadge").textContent = `${edType.value} • ${edDuration.value || "00:00"}`;
+      document.getElementById("prevNotes").textContent = edNotes.value.slice(0, 120) + (edNotes.value.length > 120 ? "..." : "");
+    }
+
+    function loadLessonIntoForm() {
+      edTitle.value = selectedLesson.title;
+      edType.value = selectedLesson.type;
+      edDuration.value = selectedLesson.duration;
+      document.getElementById("editorHeading").textContent = selectedLesson.title;
+      syncPreview();
+    }
+
+    courseSelect.addEventListener("change", () => {
+      selectedCourse = HERO_DATA.courses.find(c => c.id === courseSelect.value);
+      selectedLesson = selectedCourse.modules[0].lessons[0];
+      renderOutline();
+      loadLessonIntoForm();
+    });
+
+    [edTitle, edType, edDuration, edNotes].forEach(el => el.addEventListener("input", syncPreview));
+
+    document.getElementById("addStepBtn").addEventListener("click", () => {
+      const txt = prompt("Enter a new student action step:");
+      if (txt && txt.trim()) {
+        actionSteps.push(txt.trim());
+        renderSteps();
+      }
+    });
+
+    document.getElementById("addLessonBtn").addEventListener("click", () => {
+      const newL = {
+        id: "new-" + Date.now(),
+        title: "New Draft Lesson",
+        duration: "15:00",
+        type: "Video",
+        completed: false
+      };
+      selectedCourse.modules[0].lessons.push(newL);
+      selectedLesson = newL;
+      document.getElementById("lessonStatusBadge").className = "badge badge-warning";
+      document.getElementById("lessonStatusBadge").textContent = "Draft";
+      renderOutline();
+      loadLessonIntoForm();
+      showToast("Created new draft lesson in Module 1.");
+    });
+
+    document.getElementById("saveDraftBtn").addEventListener("click", () => {
+      selectedLesson.title = edTitle.value;
+      selectedLesson.type = edType.value;
+      selectedLesson.duration = edDuration.value;
+      document.getElementById("lessonStatusBadge").className = "badge badge-warning";
+      document.getElementById("lessonStatusBadge").textContent = "Draft Saved";
+      renderOutline();
+      showToast("Draft saved locally for this prototype session.");
+    });
+
+    document.getElementById("publishLessonBtn").addEventListener("click", () => {
+      selectedLesson.title = edTitle.value;
+      selectedLesson.type = edType.value;
+      selectedLesson.duration = edDuration.value;
+      document.getElementById("lessonStatusBadge").className = "badge badge-success";
+      document.getElementById("lessonStatusBadge").textContent = "Published";
+      renderOutline();
+      showToast("Lesson changes published to prototype catalog.");
+    });
+
+    renderOutline();
+    renderSteps();
+    loadLessonIntoForm();
+  </script>
+</body>
+</html>

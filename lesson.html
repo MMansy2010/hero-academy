@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson Video Player — Hero Academy USA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .player-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) 360px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .player-workspace > div,
+    .player-workspace > aside {
+      min-width: 0;
+    }
+
+    /* Theater Stage */
+    .video-stage {
+      background: linear-gradient(145deg, #1E060A 0%, #340B12 60%, #190509 100%);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid rgba(198, 156, 77, 0.35);
+      box-shadow: var(--shadow-lg);
+      color: #FFFFFF;
+    }
+
+    .video-viewport {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .video-viewport img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.38;
+      filter: saturate(0.85);
+    }
+
+    .video-center-overlay {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 1.5rem;
+      max-width: 560px;
+    }
+
+    .play-orb {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-600));
+      color: var(--burgundy-950);
+      border: none;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s var(--ease);
+      margin-bottom: 1rem;
+    }
+
+    .play-orb:hover {
+      transform: scale(1.06);
+    }
+
+    .caption-bar {
+      position: absolute;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 4, 7, 0.85);
+      border: 1px solid rgba(216, 180, 108, 0.3);
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      color: #FAF7F2;
+      z-index: 3;
+      display: none;
+    }
+
+    .caption-bar.visible {
+      display: block;
+    }
+
+    .video-controls {
+      background: rgba(16, 4, 6, 0.92);
+      padding: 0.85rem 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .scrubber {
+      width: 100%;
+      accent-color: var(--gold-500);
+      cursor: pointer;
+      margin-bottom: 0.55rem;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.82rem;
+    }
+
+    .control-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .control-btn.active {
+      background: var(--gold-500);
+      color: var(--burgundy-950);
+      border-color: var(--gold-500);
+    }
+
+    /* Lesson Header Bar */
+    .lesson-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    /* Tabs Content */
+    .tab-panel {
+      display: none;
+      padding-top: 1.25rem;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Playlist Sidebar */
+    .playlist-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: sticky;
+      top: calc(var(--topbar-height) + 1.25rem);
+      max-height: calc(100vh - 110px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .playlist-header {
+      padding: 1.1rem 1.25rem;
+      background: var(--ivory);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .playlist-scroll {
+      overflow-y: auto;
+      padding: 0.5rem;
+    }
+
+    .playlist-module-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-500);
+      font-weight: 700;
+      padding: 0.75rem 0.75rem 0.35rem;
+    }
+
+    .playlist-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      color: var(--ink-700);
+      transition: background 0.15s;
+    }
+
+    .playlist-item:hover {
+      background: var(--parchment);
+    }
+
+    .playlist-item.active {
+      background: var(--info-bg);
+      color: var(--burgundy-900);
+      font-weight: 600;
+      border: 1px solid rgba(74, 14, 23, 0.14);
+    }
+
+    .playlist-status {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-medium);
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      flex-shrink: 0;
+    }
+
+    .playlist-status.done {
+      background: var(--success-text);
+      border-color: var(--success-text);
+      color: #FFFFFF;
+    }
+
+    @media (max-width: 1100px) {
+      .player-workspace {
+        grid-template-columns: 1fr;
+      }
+      .playlist-card {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .video-center-overlay {
+        padding: 0.75rem;
+      }
+      .play-orb {
+        width: 52px;
+        height: 52px;
+        margin-bottom: 0.5rem;
+      }
+      .play-orb svg {
+        width: 20px;
+        height: 20px;
+      }
+      .video-center-overlay h2 {
+        font-size: 1.05rem;
+      }
+      .caption-bar {
+        font-size: 0.72rem;
+        width: 92%;
+        text-align: center;
+        bottom: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="flex-between mb-2" style="flex-wrap:wrap;">
+          <a href="course.html?id=business-credit-architecture" id="backToCourseLink" class="btn btn-ghost btn-sm">&larr; Back to Course Syllabus</a>
+          <span class="badge badge-gold">Prototype Video Player Simulation</span>
+        </div>
+
+        <div class="player-workspace">
+          <!-- Left: Video & Tabs -->
+          <div>
+            <section class="video-stage">
+              <div class="video-viewport">
+                <img id="stagePoster" src="assets/images/live-workshop.jpg" alt="Lesson preview">
+                <div class="video-center-overlay">
+                  <button class="play-orb" id="playPauseOrb" aria-label="Play or pause lesson">
+                    <svg id="playIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  </button>
+                  <div class="badge badge-gold mb-1" id="playerStatusBadge">Paused • Prototype Simulation</div>
+                  <h2 id="stageLessonTitle" style="color:#FFFFFF;">Loading Lesson...</h2>
+                </div>
+                <div class="caption-bar" id="captionBar">
+                  [CC] “Consistency across your Secretary of State filing, EIN letter, and commercial bureau profile builds underwriting trust.”
+                </div>
+              </div>
+              <div class="video-controls">
+                <input type="range" min="0" max="100" value="28" class="scrubber" id="videoScrubber" aria-label="Lesson timeline">
+                <div class="controls-row">
+                  <div class="flex-center">
+                    <button class="control-btn" id="playToggleBtn">Play</button>
+                    <span id="timeDisplay">05:48 / 20:40</span>
+                  </div>
+                  <div class="flex-center">
+                    <button class="control-btn" id="speedBtn">1.0x</button>
+                    <button class="control-btn" id="ccBtn">CC</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="lesson-header-bar">
+              <div>
+                <div class="section-eyebrow" id="lessonCourseName">Business Credit Architecture</div>
+                <h1 id="lessonMainTitle" style="font-size:1.85rem;">Experian Intelliscore &amp; Equifax Business</h1>
+              </div>
+              <button class="btn btn-primary" id="markCompleteBtn">Mark Lesson Complete</button>
+            </div>
+
+            <!-- Interactive Tabs -->
+            <div class="card card-padded">
+              <div class="tabs-bar" role="tablist">
+                <button class="tab-btn active" data-tab="notes">Lesson Notes &amp; Principles</button>
+                <button class="tab-btn" data-tab="checklist">Action Steps</button>
+                <button class="tab-btn" data-tab="resources">Templates &amp; Downloads</button>
+                <button class="tab-btn" data-tab="qa">Lesson Q&amp;A</button>
+              </div>
+
+              <div class="tab-panel active" id="tab-notes">
+                <h3 class="mb-1">Key Stewardship Takeaways</h3>
+                <p>
+                  Commercial credit bureaus evaluate business entities separately from consumer files, focusing on verified business identity, public filings, and consistent vendor payment behavior.
+                </p>
+                <ul style="padding-left:1.2rem; color:var(--ink-700); line-height:1.7;">
+                  <li>Ensure exact character-for-character consistency across your legal name, street address, and phone listing.</li>
+                  <li>Understand how Experian Intelliscore Plus and Equifax Business Risk Scores weigh payment timeliness and public records.</li>
+                  <li>Maintain healthy operating cash reserves before applying for any commercial trade line or credit facility.</li>
+                </ul>
+              </div>
+
+              <div class="tab-panel" id="tab-checklist">
+                <h3 class="mb-1">Lesson Action Checklist</h3>
+                <p class="text-muted" style="font-size:0.85rem;">Complete these practical verification steps after watching the lesson.</p>
+                <div style="display:flex; flex-direction:column; gap:0.65rem; margin-top:0.75rem;">
+                  <label class="flex-center"><input type="checkbox" checked> <span>Verify business address format matches USPS standard</span></label>
+                  <label class="flex-center"><input type="checkbox"> <span>Confirm NAICS industry code is accurate across filings</span></label>
+                  <label class="flex-center"><input type="checkbox"> <span>Save PDF copy of your commercial profile baseline</span></label>
+                </div>
+              </div>
+
+              <div class="tab-panel" id="tab-resources">
+                <h3 class="mb-1">Included Lesson Materials</h3>
+                <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:0.75rem;">
+                  <div class="flex-between" style="padding:0.75rem; background:var(--ivory); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+                    <span>Commercial Profile Audit Worksheet (PDF)</span>
+                    <button class="btn btn-secondary btn-sm sim-dl">Download</button>
+                  </div>
+                  <div class="flex-between" style="padding:0.75rem; background:var(--ivory); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+                    <span>NAICS &amp; SIC Classification Reference Guide</span>
+                    <button class="btn btn-secondary btn-sm sim-dl">Download</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" id="tab-qa">
+                <h3 class="mb-1">Ask Faculty (Prototype)</h3>
+                <p class="text-muted" style="font-size:0.85rem;">Questions submitted here are reviewed during weekly Office Hours.</p>
+                <textarea class="textarea mb-2" rows="3" id="qaInput" placeholder="Write your question about this lesson..."></textarea>
+                <button class="btn btn-primary btn-sm" id="qaSubmitBtn">Submit Question</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Course Playlist -->
+          <aside class="playlist-card">
+            <div class="playlist-header">
+              <div class="section-eyebrow">Course Playlist</div>
+              <h3 id="playlistCourseTitle">Curriculum</h3>
+            </div>
+            <div class="playlist-scroll" id="playlistContainer"></div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initAcademyShell({ activePage: "lesson", breadcrumb: "Lesson Video Player" });
+
+    const params = new URLSearchParams(window.location.search);
+    const courseId = params.get("course") || "business-credit-architecture";
+    const course = HERO_DATA.courses.find(c => c.id === courseId) || HERO_DATA.courses[1];
+    const allLessons = course.modules.flatMap(m => m.lessons);
+    const lessonId = params.get("lesson") || allLessons[0]?.id;
+    const currentLesson = allLessons.find(l => l.id === lessonId) || allLessons[0];
+
+    document.getElementById("backToCourseLink").href = `course.html?id=${course.id}`;
+    document.getElementById("stagePoster").src = course.image;
+    document.getElementById("lessonCourseName").textContent = course.title;
+    document.getElementById("playlistCourseTitle").textContent = course.title;
+    document.getElementById("stageLessonTitle").textContent = currentLesson.title;
+    document.getElementById("lessonMainTitle").textContent = currentLesson.title;
+
+    // Render Playlist
+    const playlistEl = document.getElementById("playlistContainer");
+    function renderPlaylist() {
+      playlistEl.innerHTML = course.modules.map(mod => `
+        <div class="playlist-module-label">${mod.title}</div>
+        ${mod.lessons.map(l => {
+          const done = HeroState.isLessonCompleted(l.id);
+          const active = l.id === currentLesson.id;
+          return `
+            <a href="lesson.html?course=${course.id}&lesson=${l.id}" class="playlist-item ${active ? "active" : ""}">
+              <span class="playlist-status ${done ? "done" : ""}">${done ? "✓" : ""}</span>
+              <div style="min-width:0; flex:1;">
+                <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${l.title}</div>
+                <div class="text-muted" style="font-size:0.72rem;">${l.type} • ${l.duration}</div>
+              </div>
+            </a>
+          `;
+        }).join("")}
+      `).join("");
+    }
+    renderPlaylist();
+
+    // Complete Button
+    const completeBtn = document.getElementById("markCompleteBtn");
+    function syncCompleteBtn() {
+      const done = HeroState.isLessonCompleted(currentLesson.id);
+      completeBtn.textContent = done ? "✓ Completed" : "Mark Lesson Complete";
+      completeBtn.className = `btn ${done ? "btn-secondary" : "btn-primary"}`;
+    }
+    syncCompleteBtn();
+    completeBtn.addEventListener("click", () => {
+      const added = HeroState.toggleLesson(currentLesson.id);
+      syncCompleteBtn();
+      renderPlaylist();
+      showToast(added ? "Lesson marked complete!" : "Lesson marked incomplete.");
+    });
+
+    // Simulated Player Controls
+    let isPlaying = false;
+    let simTimer = null;
+    const scrubber = document.getElementById("videoScrubber");
+    const statusBadge = document.getElementById("playerStatusBadge");
+    const playToggleBtn = document.getElementById("playToggleBtn");
+    const playOrb = document.getElementById("playPauseOrb");
+    const playIcon = document.getElementById("playIcon");
+    const timeDisplay = document.getElementById("timeDisplay");
+
+    function parseDurationSeconds(dur) {
+      const parts = String(dur || "15:00").split(":").map(Number);
+      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+        return parts[0] * 60 + parts[1];
+      }
+      return 15 * 60;
+    }
+    const totalSec = parseDurationSeconds(currentLesson.duration);
+
+    function updateTimeText() {
+      const pct = Number(scrubber.value);
+      const curSec = Math.round((pct / 100) * totalSec);
+      const mm = String(Math.floor(curSec / 60)).padStart(2, "0");
+      const ss = String(curSec % 60).padStart(2, "0");
+      timeDisplay.textContent = `${mm}:${ss} / ${currentLesson.duration}`;
+    }
+    updateTimeText();
+
+    function togglePlayback() {
+      isPlaying = !isPlaying;
+      playToggleBtn.textContent = isPlaying ? "Pause" : "Play";
+      playIcon.innerHTML = isPlaying
+        ? `<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>`
+        : `<polygon points="6 4 20 12 6 20 6 4"/>`;
+      statusBadge.textContent = isPlaying ? "Playing • Prototype Simulation" : "Paused • Prototype Simulation";
+      clearInterval(simTimer);
+      if (isPlaying) {
+        simTimer = setInterval(() => {
+          scrubber.value = Math.min(100, Number(scrubber.value) + 1);
+          updateTimeText();
+          if (Number(scrubber.value) >= 100) togglePlayback();
+        }, 800);
+      }
+    }
+
+    playToggleBtn.addEventListener("click", togglePlayback);
+    playOrb.addEventListener("click", togglePlayback);
+    scrubber.addEventListener("input", updateTimeText);
+
+    const speeds = ["1.0x", "1.25x", "1.5x"];
+    let speedIdx = 0;
+    document.getElementById("speedBtn").addEventListener("click", (e) => {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      e.target.textContent = speeds[speedIdx];
+    });
+
+    document.getElementById("ccBtn").addEventListener("click", (e) => {
+      e.target.classList.toggle("active");
+      document.getElementById("captionBar").classList.toggle("visible");
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".sim-dl").forEach(b => b.addEventListener("click", () => showToast("Prototype download started.")));
+    document.getElementById("qaSubmitBtn").addEventListener("click", () => {
+      const val = document.getElementById("qaInput").value.trim();
+      if (!val) return showToast("Please type a question first.");
+      document.getElementById("qaInput").value = "";
+      showToast("Question queued for next Faculty Office Hours (Prototype).");
+    });
+  </script>
+</body>
+</html>

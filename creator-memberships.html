@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator Memberships — Hero Academy USA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .membership-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .tier-card {
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tier-price {
+      font-family: var(--font-display);
+      font-size: 2.6rem;
+      font-weight: 700;
+      line-height: 1;
+      margin: 0.75rem 0 0.25rem;
+    }
+
+    .tier-features {
+      list-style: none;
+      padding: 0;
+      margin: 1.15rem 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.86rem;
+      flex: 1;
+    }
+
+    .tier-features li::before {
+      content: "✓ ";
+      color: var(--gold-500);
+      font-weight: 700;
+    }
+
+    @media (max-width: 1080px) {
+      .tiers-grid,
+      .membership-summary-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="section-header" style="flex-wrap:wrap;">
+          <div>
+            <div class="section-eyebrow">Tuition &amp; Cohort Access</div>
+            <h1>Creator Memberships</h1>
+          </div>
+          <button class="btn btn-primary btn-sm" id="addTierBtn">+ Create Membership Tier</button>
+        </div>
+
+        <div class="disclaimer-callout mb-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            <strong>Simulated Billing &amp; Tiers:</strong> Membership pricing, active subscriber counts, and tier editing are prototype UI controls. No payment processor or Stripe integration is connected.
+          </div>
+        </div>
+
+        <section class="membership-summary-strip">
+          <div class="card card-padded">
+            <div class="section-eyebrow">Active Members</div>
+            <div style="font-family:var(--font-display); font-size:2.1rem; font-weight:700; color:var(--burgundy-950);" id="totalMembersVal">284</div>
+            <div class="text-muted" style="font-size:0.8rem;">Across 3 educational membership tiers</div>
+          </div>
+          <div class="card card-padded">
+            <div class="section-eyebrow">Estimated Monthly Tuition</div>
+            <div style="font-family:var(--font-display); font-size:2.1rem; font-weight:700; color:var(--burgundy-950);" id="mrrVal">$20,396</div>
+            <div class="text-muted" style="font-size:0.8rem;">Sample prototype calculation</div>
+          </div>
+          <div class="card card-padded">
+            <div class="section-eyebrow">Scholarship &amp; Ministry Seats</div>
+            <div style="font-family:var(--font-display); font-size:2.1rem; font-weight:700; color:var(--burgundy-950);">18</div>
+            <div class="text-muted" style="font-size:0.8rem;">Sponsored church &amp; nonprofit founders</div>
+          </div>
+        </section>
+
+        <section class="tiers-grid" id="tiersGrid"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Tier Modal -->
+  <div class="modal-backdrop" id="tierModal">
+    <div class="modal-dialog">
+      <div class="flex-between mb-2">
+        <span class="badge badge-gold">Edit Membership Tier (Prototype)</span>
+        <button class="btn btn-ghost btn-sm" id="closeTierModal">Close</button>
+      </div>
+      <h2 class="mb-2" id="tierModalHeading">Update Tier</h2>
+      <form id="tierEditForm" style="display:flex; flex-direction:column; gap:0.85rem;">
+        <div>
+          <label class="fw-600" style="font-size:0.82rem; display:block; margin-bottom:0.3rem;">Tier Name</label>
+          <input type="text" id="tierNameInput" class="input" required>
+        </div>
+        <div>
+          <label class="fw-600" style="font-size:0.82rem; display:block; margin-bottom:0.3rem;">Monthly Tuition (USD)</label>
+          <input type="number" id="tierPriceInput" class="input" min="0" required>
+        </div>
+        <div>
+          <label class="fw-600" style="font-size:0.82rem; display:block; margin-bottom:0.3rem;">Description</label>
+          <textarea id="tierDescInput" class="textarea" rows="3" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Tier Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initAcademyShell({ activePage: "memberships", breadcrumb: "Creator Memberships" });
+
+    let editingTierId = null;
+
+    function renderTiers() {
+      const tiers = HERO_DATA.membershipTiers;
+      const totalMembers = tiers.reduce((acc, t) => acc + t.activeMembers, 0);
+      const mrr = tiers.reduce((acc, t) => acc + (t.activeMembers * t.priceMonthly), 0);
+
+      document.getElementById("totalMembersVal").textContent = totalMembers;
+      document.getElementById("mrrVal").textContent = "$" + mrr.toLocaleString();
+
+      document.getElementById("tiersGrid").innerHTML = tiers.map(t => `
+        <article class="card ${t.featured ? "card-burgundy" : "card-editorial"} tier-card">
+          <div class="flex-between">
+            <span class="badge ${t.featured ? "badge-gold" : "badge-burgundy"}">${t.badge}</span>
+            <span class="badge badge-success">${t.status}</span>
+          </div>
+          <h2 class="mt-2" style="${t.featured ? "color:#FFFFFF;" : ""}">${t.name}</h2>
+          <div class="tier-price" style="${t.featured ? "color:var(--gold-400);" : "color:var(--burgundy-950);"}">
+            $${t.priceMonthly}<span style="font-size:0.95rem; font-family:var(--font-sans); font-weight:500;">/mo</span>
+          </div>
+          <div style="font-size:0.78rem; opacity:0.8; margin-bottom:0.85rem;">${t.billingNote} • <strong>${t.activeMembers} active members</strong></div>
+          <p style="font-size:0.88rem; ${t.featured ? "color:rgba(250,247,242,0.86);" : ""}">${t.description}</p>
+          <ul class="tier-features">
+            ${t.features.map(f => `<li>${f}</li>`).join("")}
+          </ul>
+          <button class="btn ${t.featured ? "btn-gold" : "btn-secondary"} edit-tier-btn" data-id="${t.id}">
+            Edit Tier Details
+          </button>
+        </article>
+      `).join("");
+
+      document.querySelectorAll(".edit-tier-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tier = HERO_DATA.membershipTiers.find(x => x.id === btn.dataset.id);
+          editingTierId = tier.id;
+          document.getElementById("tierModalHeading").textContent = `Edit ${tier.name}`;
+          document.getElementById("tierNameInput").value = tier.name;
+          document.getElementById("tierPriceInput").value = tier.priceMonthly;
+          document.getElementById("tierDescInput").value = tier.description;
+          document.getElementById("tierModal").classList.add("open");
+        });
+      });
+    }
+
+    document.getElementById("closeTierModal").addEventListener("click", () => {
+      document.getElementById("tierModal").classList.remove("open");
+    });
+
+    document.getElementById("tierEditForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const tier = HERO_DATA.membershipTiers.find(x => x.id === editingTierId);
+      if (tier) {
+        tier.name = document.getElementById("tierNameInput").value.trim();
+        tier.priceMonthly = Number(document.getElementById("tierPriceInput").value);
+        tier.description = document.getElementById("tierDescInput").value.trim();
+      }
+      document.getElementById("tierModal").classList.remove("open");
+      renderTiers();
+      showToast("Membership tier updated in prototype view.");
+    });
+
+    document.getElementById("addTierBtn").addEventListener("click", () => {
+      showToast("Prototype action: New membership tier creation requires billing backend.");
+    });
+
+    renderTiers();
+  </script>
+</body>
+</html>

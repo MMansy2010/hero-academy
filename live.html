@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Sessions — Hero Academy USA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .broadcast-hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 2rem;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      align-items: center;
+    }
+
+    .broadcast-preview {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      border: 1px solid rgba(216, 180, 108, 0.45);
+    }
+
+    .broadcast-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .broadcast-countdown {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+      background: rgba(24, 5, 8, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(216, 180, 108, 0.35);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #FFFFFF;
+      font-size: 0.84rem;
+    }
+
+    .sessions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .session-card {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 1.15rem;
+      padding: 1.15rem;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .session-card-img {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      height: 150px;
+    }
+
+    .session-card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @media (max-width: 1040px) {
+      .broadcast-hero,
+      .sessions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .broadcast-hero {
+        padding: 1.25rem;
+        gap: 1.25rem;
+      }
+      .session-card {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="section-header" style="flex-wrap:wrap;">
+          <div>
+            <div class="section-eyebrow">Interactive Coaching &amp; Office Hours</div>
+            <h1>Live Sessions</h1>
+          </div>
+          <a href="replays.html" class="btn btn-secondary btn-sm">Browse Past Replays &rarr;</a>
+        </div>
+
+        <!-- Featured Broadcast Card -->
+        <section class="card card-burgundy broadcast-hero" id="featuredBroadcast"></section>
+
+        <!-- Upcoming Schedule -->
+        <section>
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Upcoming Workshops</div>
+              <h2>Faculty Sessions &amp; Prayer Circles</h2>
+            </div>
+          </div>
+          <div class="sessions-grid" id="sessionsGrid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Waiting Room Simulation Modal -->
+  <div class="modal-backdrop" id="waitingRoomModal">
+    <div class="modal-dialog">
+      <div class="flex-between mb-2">
+        <span class="badge badge-live">Live Room Preview (Prototype)</span>
+        <button class="btn btn-ghost btn-sm" id="closeWaitingBtn">Close</button>
+      </div>
+      <h2 class="mb-1" id="modalSessionTitle">Waiting Room</h2>
+      <p class="text-muted mb-2" style="font-size:0.9rem;">
+        This is a simulated waiting room for the Hero Academy USA prototype. In production, students enter the live Zoom/stream room 10 minutes prior to start.
+      </p>
+      <div class="card card-padded" style="background:var(--ivory); margin-bottom:1.25rem;">
+        <div class="fw-600 text-burgundy mb-1">Pre-Session Preparation</div>
+        <ul style="padding-left:1.2rem; font-size:0.86rem; color:var(--ink-700);">
+          <li>Have your anonymized DSCR or compliance checklist ready.</li>
+          <li>Submit questions in the Q&amp;A queue respectfully.</li>
+          <li>All live workshops are recorded and posted in <a href="replays.html" class="text-burgundy fw-600">Session Replays</a>.</li>
+        </ul>
+      </div>
+      <div class="flex-between">
+        <span class="text-muted" style="font-size:0.8rem;">Audio &amp; video disabled in prototype mode</span>
+        <button class="btn btn-primary" id="confirmCheckinBtn">Simulate Check-In</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    initAcademyShell({ activePage: "live", breadcrumb: "Live Sessions" });
+
+    const featured = HERO_DATA.liveSessions[0];
+    const others = HERO_DATA.liveSessions.slice(1);
+
+    function renderLive() {
+      const fRsvp = HeroState.isRsvped(featured.id);
+      document.getElementById("featuredBroadcast").innerHTML = `
+        <div>
+          <div class="flex-center mb-1" style="flex-wrap:wrap;">
+            <span class="badge badge-live">Next Broadcast</span>
+            <span class="badge badge-gold">${featured.dateLabel} • ${featured.time}</span>
+          </div>
+          <h2 style="font-size:2rem; margin-bottom:0.65rem;">${featured.title}</h2>
+          <p style="font-size:0.95rem; margin-bottom:1rem;">${featured.description}</p>
+          <div style="font-size:0.85rem; color:var(--gold-200); margin-bottom:1.35rem;">
+            Hosted by <strong>${featured.host}</strong> • ${featured.hostRole} • ${featured.duration}
+          </div>
+          <div class="flex-center" style="flex-wrap:wrap;">
+            <button class="btn btn-gold" id="openWaitingBtn">Enter Waiting Room (Prototype)</button>
+            <button class="btn btn-secondary rsvp-toggle" data-id="${featured.id}">
+              ${fRsvp ? "✓ Seat Reserved" : "Reserve Seat (RSVP)"}
+            </button>
+          </div>
+        </div>
+        <div class="broadcast-preview">
+          <img src="${featured.image}" alt="${featured.title}">
+          <div class="broadcast-countdown">
+            <span>Starts in <strong>22h 14m</strong></span>
+            <span>${featured.rsvpCount} Registered</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("sessionsGrid").innerHTML = others.map(s => {
+        const rsvp = HeroState.isRsvped(s.id);
+        return `
+          <article class="session-card">
+            <div class="session-card-img">
+              <img src="${s.image}" alt="${s.title}">
+            </div>
+            <div style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div class="flex-between mb-1">
+                  <span class="badge badge-burgundy">${s.category}</span>
+                  <span class="text-muted" style="font-size:0.78rem;">${s.duration}</span>
+                </div>
+                <h3 style="font-size:1.2rem; margin-bottom:0.35rem;">${s.title}</h3>
+                <p class="text-muted" style="font-size:0.83rem; margin-bottom:0.65rem;">${s.description}</p>
+              </div>
+              <div class="flex-between" style="flex-wrap:wrap; gap:0.5rem;">
+                <div style="font-size:0.78rem;">
+                  <div class="fw-600 text-burgundy">${s.dateLabel} • ${s.time}</div>
+                  <div class="text-muted">${s.host}</div>
+                </div>
+                <button class="btn ${rsvp ? "btn-secondary" : "btn-primary"} btn-sm rsvp-toggle" data-id="${s.id}">
+                  ${rsvp ? "✓ Reserved" : "RSVP"}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".rsvp-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const added = HeroState.toggleRsvp(btn.dataset.id);
+          showToast(added ? "Seat reserved! Added to your live schedule." : "RSVP cancelled.");
+          renderLive();
+        });
+      });
+
+      document.getElementById("openWaitingBtn").addEventListener("click", () => {
+        document.getElementById("modalSessionTitle").textContent = featured.title;
+        document.getElementById("waitingRoomModal").classList.add("open");
+      });
+    }
+
+    document.getElementById("closeWaitingBtn").addEventListener("click", () => {
+      document.getElementById("waitingRoomModal").classList.remove("open");
+    });
+
+    document.getElementById("confirmCheckinBtn").addEventListener("click", () => {
+      document.getElementById("waitingRoomModal").classList.remove("open");
+      showToast("Checked into prototype waiting room. Host will admit you at start time.");
+    });
+
+    renderLive();
+  </script>
+</body>
+</html>
